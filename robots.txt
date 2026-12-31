@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://guslamas11-source.github.io/calculadoraspy/sitemap.xml
