@@ -111,7 +111,7 @@
         else { const dos = filas.filter(q => q.length === 2); if (dos.length) bloques.push({ t: "datos", f: dos }); filas.filter(q => q.length === 1).forEach(q => bloques.push({ t: "par", x: q[0] })); }
       });
       const det = document.getElementById("det") || document.getElementById("consejo"); if (det && det.textContent.trim()) bloques.push({ t: "par", x: det.textContent });
-      return pdf({ titulo: h1(), derecha: [DOCS.hoy()], bloques, pie: "Resultado orientativo de CalculadorasPY. " + document.querySelector("link[rel=canonical]").href }, h1().replace(/[^\wáéíóúñ ]/gi, "").trim());
+      return pdf({ titulo: h1(), derecha: [DOCS.hoy()], bloques, pie: "Resultado orientativo de CalculadorasPY." }, h1().replace(/[^\wáéíóúñ ]/gi, "").trim());
     }));
     const sc = [...document.scripts].map(s => s.src.split("/").pop()).find(s => XL[s]);
     if (sc) { const [pl, nom, celdas] = XL[sc]; caja.querySelector(".acciones").append(boton("Excel con mis datos", () => excel(pl, celdas(), nom)));
