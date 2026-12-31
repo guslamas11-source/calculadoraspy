@@ -91,6 +91,63 @@
     return { total: redondear(total), aportado: redondear(aportado), intereses: redondear(total - aportado) };
   }
 
-  const api = { PARAMETROS, aguinaldo, aguinaldoSimple, salarioNeto, irpPorTramos, irp, iva, prestamo, ahorro };
+  // Tasa mensual que explica un saldo, una cuota y las cuotas que faltan (bisección). null si los datos no cierran.
+  function tasaImplicita(saldo, cuota, n) {
+    if (!(saldo > 0 && cuota > 0 && n >= 1) || cuota * n < saldo) return null;
+    let a = 0, b = 1;
+    for (let k = 0; k < 100; k++) {
+      const i = (a + b) / 2, v = i ? cuota * (1 - Math.pow(1 + i, -n)) / i : cuota * n;
+      if (v > saldo) a = i; else b = i;
+    }
+    return (a + b) / 2;
+  }
+  // Pagar un extra a capital: reducir el plazo (misma cuota) o reducir la cuota (mismo plazo)
+  function adelanto(saldo, cuota, n, extra, tasa = 0) {
+    // con la tasa conocida la cuenta es exacta (la última cuota puede ser menor); sin ella se deduce de los otros datos
+    const i = tasa > 0 ? tasa : tasaImplicita(saldo, cuota, n);
+    if (i === null || cuota <= saldo * i || !(extra > 0) || extra > saldo) return null;
+    const correr = d => { let s = d, m = 0, pag = 0; while (s > 0.5 && m < 1200) { const p = Math.min(cuota, s * (1 + i)); s = s * (1 + i) - p; pag += p; m++; } return { m, pag }; };
+    const antes = correr(saldo), intereses = antes.pag - saldo, { m, pag } = correr(saldo - extra);
+    n = antes.m;
+    const cuotaB = saldo === extra ? 0 : i > 1e-9 ? (saldo - extra) * i / (1 - Math.pow(1 + i, -n)) : (saldo - extra) / n;
+    return { tasaMensual: i, intereses: redondear(intereses),
+             plazo: { cuotas: m, menos: n - m, ahorro: redondear(intereses - (pag - (saldo - extra))) },
+             cuota: { cuota: redondear(cuotaB), baja: redondear(cuota - cuotaB), ahorro: redondear(intereses - (cuotaB * n - (saldo - extra))) } };
+  }
+  // Profesional que factura: honorario y gastos mensuales. Gastos con IVA 10 % incluido, todos de la actividad.
+  function independiente(honorario, gastos) {
+    const debito = redondear(honorario * PARAMETROS.iva.general), g = iva(gastos, PARAMETROS.iva.general, true);
+    const r = irp({ honorarios: honorario * 12, deducciones: g.base * 12 });
+    const pagoIva = Math.max(0, debito - g.iva), aFavor = Math.max(0, g.iva - debito);
+    return { factura: honorario + debito, debito, credito: g.iva, pagoIva, aFavor, irpAnual: r.impuesto, obligado: r.obligado,
+             queda: redondear(honorario + debito - gastos - pagoIva - r.impuesto / 12) };
+  }
+  // Monto en letras (enteros hasta billones)
+  function enLetras(n) {
+    const U = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince",
+      "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+    const D = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+    const C = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+    const cien = x => x === 100 ? "cien" : [C[Math.floor(x / 100)], (y => y < 30 ? U[y] : D[Math.floor(y / 10)] + (y % 10 ? " y " + U[y % 10] : ""))(x % 100)].filter(Boolean).join(" ");
+    const apo = s => s.replace(/veintiuno$/, "veintiún").replace(/uno$/, "un");
+    const mil = x => { const m = Math.floor(x / 1000), r = x % 1000; return [m ? (m === 1 ? "mil" : apo(cien(m)) + " mil") : "", r ? cien(r) : ""].filter(Boolean).join(" "); };
+    n = Math.floor(Math.abs(n));
+    if (!n) return "cero";
+    if (n >= 1e12) return "";
+    const M = Math.floor(n / 1e6), r = n % 1e6;
+    return [M ? (M === 1 ? "un millón" : apo(mil(M)) + " millones") : "", r ? mil(r) : ""].filter(Boolean).join(" ");
+  }
+  // Presupuesto con precios IVA incluido: ítems {cant, precio, tasa}; dec = decimales de la moneda
+  function presupuesto(items, dec = 0) {
+    const f = Math.pow(10, dec), R = x => Math.round(x * f) / f, out = { total: 0, exenta: 0, g5: 0, g10: 0, iva5: 0, iva10: 0 };
+    for (const it of items) {
+      const s = R(it.cant * it.precio); out.total += s;
+      if (it.tasa === 10) out.g10 += s; else if (it.tasa === 5) out.g5 += s; else out.exenta += s;
+    }
+    out.total = R(out.total); out.iva5 = R(out.g5 / 21); out.iva10 = R(out.g10 / 11); out.iva = R(out.iva5 + out.iva10);
+    return out;
+  }
+
+  const api = { PARAMETROS, tasaImplicita, adelanto, independiente, enLetras, presupuesto, aguinaldo, aguinaldoSimple, salarioNeto, irpPorTramos, irp, iva, prestamo, ahorro };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.CPY = api;
 })(typeof window !== "undefined" ? window : globalThis);

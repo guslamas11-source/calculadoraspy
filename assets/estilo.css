@@ -77,7 +77,7 @@ nav.menu a { padding: 10px 0; }
 .datos dd { margin: 0; font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
 .ico { width: 26px; height: 26px; color: var(--marca); display: block; margin-bottom: 8px; }
 .grilla .t { color: var(--texto); }
-.compartir { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 9px; background: var(--marca); color: var(--papel); font-weight: 600; font-size: 15px; text-decoration: none; }
+.compartir { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 9px; background: var(--marca); color: var(--papel); font-weight: 600; font-size: 15px; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) { .compartir { transition: scale 150ms ease-out; } .compartir:active { scale: .96; } }
 @media (max-width: 680px) {
   .portada { grid-template-columns: 1fr; gap: 18px; padding: 24px 0; }
@@ -87,3 +87,12 @@ nav.menu a { padding: 10px 0; }
 }
 @media (max-width: 520px) { .datos { grid-template-columns: 1fr 1fr; } .datos div:first-child { grid-column: 1 / -1; padding-bottom: 0; } .datos dd { font-size: 17px; } }
 .tarjeta table th { padding-left: 8px; } .tarjeta table th:first-child { padding-left: 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+button.secundario, button.principal { font: inherit; font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 16px; border-radius: 9px; border: 1px solid var(--marca); background: transparent; color: var(--marca); cursor: pointer; }
+.acciones button.secundario:first-child { background: var(--marca); color: var(--papel); }
+button:disabled { opacity: .6; cursor: wait; }
+.campo textarea { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--campo); border-radius: 9px; background: var(--fondo); color: var(--texto); min-height: 76px; resize: vertical; }
+.item { border: 0; border-top: 1px solid var(--linea); padding: 14px 0 0; margin: 0; display: grid; grid-template-columns: 4fr 1fr 2fr 1.3fr; gap: 10px; min-width: 0; }
+.item button { grid-column: 1 / -1; justify-self: start; border: 0; background: none; color: var(--suave); text-decoration: underline; font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
+.error { color: var(--acento); font-weight: 600; margin: 0; }
+@media (max-width: 680px) { .item { grid-template-columns: 1fr 1.6fr 1.3fr; } .item .campo:first-of-type { grid-column: 1 / -1; } }

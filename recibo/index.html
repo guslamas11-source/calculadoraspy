@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-PY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacer un recibo de dinero en PDF o Word gratis, con el monto en letras | CalculadorasPY</title>
+<meta name="description" content="Armá un recibo de dinero con el monto en letras y bajalo en PDF o Word para firmar. Gratis, en guaraníes o dólares y sin registrarte.">
+<link rel="canonical" href="https://guslamas11-source.github.io/calculadoraspy/recibo/">
+<meta property="og:title" content="Hacer un recibo de dinero en PDF o Word gratis, con el monto en letras">
+<meta property="og:description" content="Armá un recibo de dinero con el monto en letras y bajalo en PDF o Word para firmar. Gratis, en guaraníes o dólares y sin registrarte.">
+<meta property="og:url" content="https://guslamas11-source.github.io/calculadoraspy/recibo/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PY">
+<meta property="og:image" content="https://guslamas11-source.github.io/calculadoraspy/assets/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/calculadoraspy/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/calculadoraspy/assets/icono-192.png">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="icon" href="/calculadoraspy/assets/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/calculadoraspy/assets/estilo.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Hacer un recibo de dinero en PDF o Word gratis, con el monto en letras", "description": "Armá un recibo de dinero con el monto en letras y bajalo en PDF o Word para firmar. Gratis, en guaraníes o dólares y sin registrarte.", "url": "https://guslamas11-source.github.io/calculadoraspy/recibo/", "inLanguage": "es-PY", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "CalculadorasPY", "url": "https://guslamas11-source.github.io/calculadoraspy/"}}</script>
+
+</head>
+<body>
+<header class="sitio"><div class="envoltura">
+<a class="logo" href="/calculadoraspy/">Calculadoras<span>PY</span></a>
+<nav class="menu" aria-label="Calculadoras"><a href="/calculadoraspy/#trabajo">Trabajo</a><a href="/calculadoraspy/#impuestos">Impuestos</a><a href="/calculadoraspy/#plata">Plata</a><a href="/calculadoraspy/#documentos" aria-current="page">Documentos</a></nav>
+</div></header>
+<main><div class="envoltura">
+<nav class="migas" aria-label="Estás en"><a href="/calculadoraspy/">Inicio</a> › <a href="/calculadoraspy/#documentos">Documentos</a></nav>
+<h1>Hacé un recibo de dinero</h1>
+<p class="bajada">Sirve para dejar constancia de un pago entre personas: una seña, un alquiler, una deuda que te devuelven. El monto se escribe solo en letras.</p>
+<form class="tarjeta calc" id="f" data-documento onsubmit="return false">
+  <div class="fila"><div class="campo"><label for="de">Quién paga</label><input id="de"  value=""></div><div class="campo"><label for="ded">Cédula o RUC de quien paga</label><input id="ded"  value=""><span class="ayuda">Opcional.</span></div></div>
+  <div class="fila"><div class="campo"><label for="a">Quién recibe el dinero</label><input id="a"  value=""></div><div class="campo"><label for="ad">Cédula o RUC de quien recibe</label><input id="ad"  value=""><span class="ayuda">Opcional.</span></div></div>
+  <div class="fila"><div class="campo"><label for="monto">Monto</label><input id="monto" inputmode="numeric" data-gs value=""></div><div class="campo"><label for="mon">Moneda</label><select id="mon"><option value="PYG">Guaraníes</option><option value="USD">Dólares</option></select></div></div>
+  <div class="campo"><label for="con">Concepto</label><input id="con"  value=""><span class="ayuda">Por ejemplo: alquiler de enero de 2027 de la casa de la calle tal.</span></div>
+  <div class="fila"><div class="campo"><label for="forma">Forma de pago</label><select id="forma"><option>Efectivo</option><option>Transferencia bancaria</option><option>Cheque</option><option>Billetera electrónica</option></select></div><div class="campo"><label for="lug">Ciudad</label><input id="lug"  value="Asunción"></div></div>
+  <div class="campo"><label for="fec">Fecha del pago</label><input id="fec" type="date"></div>
+  <div class="resultado" aria-live="polite">
+    <div class="etiqueta">Monto</div><div class="grande" id="res">–</div><div class="etiqueta" id="det"></div>
+    <p class="error" id="err" role="alert" hidden></p>
+    <div class="acciones" id="acc"></div>
+  </div>
+</form>
+<h2>Antes de firmar</h2>
+<ul>
+  <li>Quien recibe el dinero es quien firma. Quien paga se queda con el original.</li>
+  <li>Escribí el concepto con detalle: qué se paga, de qué mes y si queda saldo.</li>
+  <li>Si pagás por transferencia, guardá también el comprobante del banco.</li>
+</ul>
+<p class="aviso">No reemplaza una factura ni otro comprobante timbrado por la DNIT. Si vendés o prestás servicios como contribuyente, tenés que emitir tu factura.</p>
+
+</div></main>
+<footer class="sitio"><div class="envoltura">
+<p>CalculadorasPY: calculadoras gratis para Paraguay. Cifras vigentes desde julio de 2026. Los resultados son orientativos: para tu caso, consultá con un contador o con el Ministerio de Trabajo.</p>
+<p><a href="/calculadoraspy/sobre/">Sobre el sitio</a> · <a href="/calculadoraspy/privacidad/">Privacidad</a> · <a href="/calculadoraspy/contacto/">Contacto</a> · Actualizado: 31/12/2026</p>
+</div></footer>
+<script src="/calculadoraspy/assets/ui.js"></script><script src="/calculadoraspy/assets/calculos.js"></script><script src="/calculadoraspy/assets/docs.js"></script>
+<script src="/calculadoraspy/assets/p-recibo.js"></script>
+</body>
+</html>

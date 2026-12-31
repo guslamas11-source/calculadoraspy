@@ -12,7 +12,7 @@
   // compartir el resultado por WhatsApp (solo sale si la persona lo envía)
   document.addEventListener("DOMContentLoaded", () => {
     const caja = document.querySelector("form .resultado"), res = document.getElementById("res");
-    if (!caja || !res) return;
+    if (!caja || !res || caja.closest("form").dataset.documento !== undefined) return;
     const b = document.createElement("a");
     b.className = "compartir"; b.target = "_blank"; b.rel = "noopener"; b.textContent = "Compartir por WhatsApp"; b.href = "https://wa.me/";
     b.addEventListener("click", ev => {
@@ -20,7 +20,7 @@
       const et = caja.querySelector(".etiqueta").textContent.trim(), url = document.querySelector("link[rel=canonical]").href;
       b.href = "https://wa.me/?text=" + encodeURIComponent(`${et.replace(/:$/, "")}: ${res.textContent.trim()}\nCalculá el tuyo gratis: ${url}`);
     });
-    caja.append(b);
+    const ac = document.createElement("div"); ac.className = "acciones"; ac.append(b); caja.append(ac);
   });
   // recalcular en cada cambio
   window.alCambiar = (form, fn) => { form.addEventListener("input", fn); form.addEventListener("change", fn); fn(); };
