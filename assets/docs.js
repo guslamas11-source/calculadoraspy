@@ -65,12 +65,40 @@
     b.addEventListener("click", async () => { b.disabled = true; b.textContent = "Preparando…"; try { await fn(); b.textContent = texto; } catch (e) { console.error(e); b.textContent = "No se pudo. Probá otra vez"; } b.disabled = false; });
     return b;
   };
-  window.DOCS = { pdf, word, boton, hoy: () => new Date().toLocaleDateString("es-PY") };
+  // celdas: { número de hoja: { "B4": 20000000 } }. Las fórmulas quedan vivas y Excel las recalcula al abrir.
+  async function excel(planilla, celdas, nombre) {
+    await cargar("jszip.min.js", () => window.JSZip);
+    const r = await fetch(AQUI + "planillas/" + planilla + ".xlsx"); if (!r.ok) throw new Error("No se pudo bajar la planilla");
+    const z = await window.JSZip.loadAsync(await r.arrayBuffer());
+    for (const n of Object.keys(z.files).filter(x => /^xl\/worksheets\/sheet\d+\.xml$/.test(x))) {
+      let x = await z.file(n).async("string"); const h = celdas[n.match(/sheet(\d+)/)[1]] || {};
+      for (const [ref, v] of Object.entries(h)) {
+        const re = new RegExp(`<c r="${ref}"([^>]*?)(?:/>|>.*?</c>)`); if (!re.test(x) || !Number.isFinite(v)) throw new Error("Celda " + ref);
+        x = x.replace(re, (_, a) => `<c r="${ref}"${a.replace(/ t="[^"]*"/, "")}><v>${v}</v></c>`);
+      }
+      z.file(n, x.replace(/(<f[^>]*\/>|<\/f>)<v>[^<]*<\/v>/g, "$1"));   // sin resultados viejos
+    }
+    const l = await z.file("xl/workbook.xml").async("string");
+    z.file("xl/workbook.xml", /<calcPr/.test(l) ? l.replace(/<calcPr[^>]*\/>/, '<calcPr calcId="0" fullCalcOnLoad="1"/>') : l.replace("</workbook>", '<calcPr calcId="0" fullCalcOnLoad="1"/></workbook>'));
+    z.remove("xl/calcChain.xml");
+    for (const [f, re] of [["[Content_Types].xml", /<Override[^>]*calcChain[^>]*\/>/], ["xl/_rels/workbook.xml.rels", /<Relationship [^>]*calcChain[^>]*\/>/]]) z.file(f, (await z.file(f).async("string")).replace(re, ""));
+    bajar(await z.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombre + ".xlsx");
+  }
+
+  window.DOCS = { excel, pdf, word, boton, hoy: () => new Date().toLocaleDateString("es-PY") };
 
   // En todas las calculadoras: guardar en PDF los datos cargados y el resultado
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.querySelector("form.calc"), res = document.getElementById("res");
     if (!f || !res || f.dataset.documento !== undefined) return;
+    const V = id => num(document.getElementById(id)), D = id => Number(String(document.getElementById(id).value).replace(",", ".")) || 0;
+    const meses = (col, desde, fn) => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [col + (desde + i), fn(i)]));
+    const XL = {
+      "p-prestamo.js": ["prestamo", "Mi préstamo", () => ({ 1: { B4: V("cap"), B5: D("tasa") / 100, B6: Math.min(360, Math.max(1, Math.round(V("meses")))) } })],
+      "p-aguinaldo.js": ["sueldo-y-aguinaldo", "Mi sueldo y aguinaldo", () => ({ 1: meses("B", 5, i => document.getElementById("modo").value === "variable" ? V("m" + i) : V("sal") * Math.max(0, Math.min(1, D("meses") - i))) })],
+      "p-salario.js": ["sueldo-y-aguinaldo", "Mi sueldo y aguinaldo", () => ({ 1: meses("B", 5, () => V("bruto")) })],
+      "p-irp.js": ["irp", "Mi IRP", () => ({ 2: { ...meses("B", 5, () => V("sueldo") / 12), ...meses("D", 5, () => V("hon") / 12), ...(document.getElementById("ips").checked ? {} : meses("C", 5, () => 0)) }, 3: { E5: V("ded"), E6: 0, E7: 0 } })]
+    };
     const h1 = () => document.querySelector("h1").textContent.trim(), caja = f.querySelector(".resultado");
     (caja.querySelector(".acciones") || caja).append(boton("Guardar en PDF", () => {
       const datos = [...f.querySelectorAll("input,select")].filter(e => e.offsetParent && (e.type === "checkbox" || e.value)).map(e => {
@@ -85,5 +113,8 @@
       const det = document.getElementById("det") || document.getElementById("consejo"); if (det && det.textContent.trim()) bloques.push({ t: "par", x: det.textContent });
       return pdf({ titulo: h1(), derecha: [DOCS.hoy()], bloques, pie: "Resultado orientativo de CalculadorasPY. " + document.querySelector("link[rel=canonical]").href }, h1().replace(/[^\wáéíóúñ ]/gi, "").trim());
     }));
+    const sc = [...document.scripts].map(s => s.src.split("/").pop()).find(s => XL[s]);
+    if (sc) { const [pl, nom, celdas] = XL[sc]; caja.querySelector(".acciones").append(boton("Excel con mis datos", () => excel(pl, celdas(), nom)));
+      const p = document.createElement("p"); p.className = "aviso"; p.textContent = "Si el Excel se abre vacío, tocá «Habilitar edición»: los resultados se calculan ahí."; caja.append(p); }
   });
 })();

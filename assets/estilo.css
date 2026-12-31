@@ -96,3 +96,10 @@ button:disabled { opacity: .6; cursor: wait; }
 .item button { grid-column: 1 / -1; justify-self: start; border: 0; background: none; color: var(--suave); text-decoration: underline; font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
 .error { color: var(--acento); font-weight: 600; margin: 0; }
 @media (max-width: 680px) { .item { grid-template-columns: 1fr 1.6fr 1.3fr; } .item .campo:first-of-type { grid-column: 1 / -1; } }
+.planilla { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: start; padding: 24px 0; border-top: 1px solid var(--linea); }
+.planilla h2 { margin: 0 0 6px; }
+.planilla p { margin: 0 0 12px; }
+.planilla img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+@media (prefers-color-scheme: dark) { .planilla img { outline-color: oklch(1 0 0 / .1); } }
+.descarga { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 9px; background: var(--marca); color: var(--papel); font-weight: 600; text-decoration: none; }
+@media (max-width: 680px) { .planilla { grid-template-columns: 1fr; gap: 14px; } }
